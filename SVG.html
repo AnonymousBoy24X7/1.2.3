@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Interactive SVG Drawing Tool</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .toolbar {
+            padding: 10px;
+            background-color: #f0f0f0;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #svgCanvas {
+            width: 100vw;
+            height: 90vh;
+            border: 1px solid black;
+            display: block;
+            cursor: crosshair;
+        }
+    </style>
+</head>
+<body>
+
+<div class="toolbar">
+    <label>Color:</label>
+    <input type="color" id="colorPicker" value="#000000">
+    <button onclick="undo()">Undo</button>
+</div>
+
+<svg id="svgCanvas"></svg>
+
+<script>
+    const svg = document.getElementById("svgCanvas");
+    const colorPicker = document.getElementById("colorPicker");
+
+    let startX, startY;
+    let currentRect = null;
+
+    svg.addEventListener("mousedown", (e) => {
+        startX = e.offsetX;
+        startY = e.offsetY;
+
+        currentRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        currentRect.setAttribute("x", startX);
+        currentRect.setAttribute("y", startY);
+        currentRect.setAttribute("width", 0);
+        currentRect.setAttribute("height", 0);
+        currentRect.setAttribute("fill", "none");
+        currentRect.setAttribute("stroke", colorPicker.value);
+        currentRect.setAttribute("stroke-width", 2);
+
+        svg.appendChild(currentRect);
+    });
+    svg.addEventListener("mousemove", (e) => {
+        if (!currentRect) return;
+
+        let width = e.offsetX - startX;
+        let height = e.offsetY - startY;
+
+        currentRect.setAttribute("width", Math.abs(width));
+        currentRect.setAttribute("height", Math.abs(height));
+        currentRect.setAttribute("x", Math.min(startX, e.offsetX));
+        currentRect.setAttribute("y", Math.min(startY, e.offsetY));
+    });
+
+    svg.addEventListener("mouseup", () => {
+        currentRect = null;
+    });
+
+    function undo() {
+        if (svg.lastChild) {
+            svg.removeChild(svg.lastChild);
+        }
+    }
+</script>
+
+</body>
+</html>
